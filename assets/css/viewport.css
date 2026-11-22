@@ -8,6 +8,8 @@
   .station-viewport .station-view:not([hidden]) { height: 100%; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
   .station-viewport .station-heading { flex: none; gap: 16px; margin-bottom: 0; }
   .station-viewport .station-heading h1 { margin: 6px 0; }
+  .station-viewport #station5Banner { flex: 1; min-height: 0; margin-bottom: 0; }
+  .station-viewport .thank-you-screen { flex: 1; min-height: 0; }
   .station-viewport .dialogue-mount { flex: 1; min-height: 0; }
   .station-viewport .story-stage { height: 100%; min-height: 0; }
   .station-viewport .dialogue-panel { bottom: 12px; padding: 20px 20px 12px; }
@@ -31,6 +33,7 @@
   .viewport-dialog .objective-card { width: 100%; }
   .viewport-dialog textarea { min-height: 80px; height: 130px; resize: none; }
   .viewport-task .reflection-prompt { margin-bottom: 8px; }
+  .viewport-task p, .station-viewport .thank-you-lede { overflow-wrap: anywhere; }
   @media (max-width: 900px), (max-height: 740px) {
     .station-viewport .station-heading .station-lede, .station-viewport .station-heading .objective-card { display: none; }
     .station-viewport .station-heading { display: block; }
@@ -54,5 +57,11 @@
     .station-viewport .station-heading { display: none; }
     .station-viewport .stepper-wrap { display: none; }
     .viewport-dialog .quiz-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .station-viewport .thank-you-card { display: grid; grid-template-columns: 1fr 2fr; }
+    .station-viewport .thank-you-card .summary-head { padding: 16px; }
+    .station-viewport .thank-you-body { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 8px 12px; padding: 16px; }
+    .station-viewport .thank-you-mark { grid-row: span 2; margin: 0; }
+    .station-viewport .thank-you-copy { margin: 0; }
+    .station-viewport .thank-you-meta { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding-top: 8px; }
   }
 }

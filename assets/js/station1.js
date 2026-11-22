@@ -1,5 +1,5 @@
 /* ============================================================
-   DALUM-AWIT · Station 1 — comprehension check
+   DALUM-AWIT · ISTASYON 1 — comprehension check
    ============================================================ */
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
     els.hint.textContent = !dialogueDone
       ? 'Tapusin muna ang larawang kuwento.'
       : quizComplete
-        ? 'Handa ka nang magpatuloy sa Station 2.'
+        ? 'Handa ka nang magpatuloy sa ISTASYON 2.'
         : 'Sagutan ang lahat ng tanong upang magpatuloy.';
   }
 

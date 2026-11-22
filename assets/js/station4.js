@@ -1,5 +1,5 @@
 /* ============================================================
-   DALUM-AWIT · Station 4 — issue selection + OO/HINDI reflection
+   DALUM-AWIT · ISTASYON 4 — issue selection + OO/HINDI reflection
    ============================================================ */
 (function () {
   'use strict';
@@ -72,9 +72,9 @@
     } else if (length < MIN_REFLECTION) {
       els.hint.textContent = 'Kailangan pa ng ' + (MIN_REFLECTION - length) + ' karakter sa iyong paliwanag.';
     } else if (!quizComplete) {
-      els.hint.textContent = 'Sagutan ang lahat ng tanong sa Station 4.';
+      els.hint.textContent = 'Sagutan ang lahat ng tanong sa ISTASYON 4.';
     } else {
-      els.hint.textContent = 'Kumpleto na ang iyong mga sagot. Maaari nang magpatuloy sa Station 5.';
+      els.hint.textContent = 'Kumpleto na ang iyong mga sagot. Maaari nang magpatuloy sa ISTASYON 5.';
     }
 
     return complete;

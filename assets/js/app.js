@@ -56,16 +56,6 @@
       return true;
     },
 
-    openResetDialog() {
-      const dialog = document.getElementById('resetDialog');
-      if (!dialog) return;
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-    },
-
     refreshStepper: refreshStepper
   };
 
@@ -111,7 +101,7 @@
       header.innerHTML = [
         '<div class="station-heading-main">',
         '  <p class="eyebrow">',
-        '    <span class="eyebrow-index">Station ' + station.id + '</span>',
+        '    <span class="eyebrow-index">ISTASYON ' + station.id + '</span>',
         '    <span class="eyebrow-sep" aria-hidden="true"></span>',
         '    <span>' + U.escapeHtml(station.eyebrow) + '</span>',
         '  </p>',
@@ -140,7 +130,7 @@
         '      <svg class="icon step-icon-lock" aria-hidden="true"><use href="#i-lock"></use></svg>',
         '    </span>',
         '    <span class="step-label">' + U.escapeHtml(station.stepLabel || station.title) + '</span>',
-        '    <span class="sr-only">— Station ' + station.id + ': ' + U.escapeHtml(station.title) + '</span>',
+        '    <span class="sr-only">— ISTASYON ' + station.id + ': ' + U.escapeHtml(station.title) + '</span>',
         '  </button>',
         '</li>'
       ].join('');
@@ -152,7 +142,7 @@
         const state = window.AppState.getState();
 
         if (stationId > state.unlockedStation) {
-          App.showToast('Sunod-sunod ang mga istasyon. Tapusin muna ang Station ' + state.unlockedStation + '.');
+          App.showToast('Sunod-sunod ang mga istasyon. Tapusin muna ang ISTASYON ' + state.unlockedStation + '.');
           return;
         }
 
@@ -186,7 +176,8 @@
         button.removeAttribute('aria-current');
       }
 
-      button.setAttribute('aria-disabled', String(!isUnlocked));
+      button.disabled = window.AppState.isSubmissionLocked();
+      button.setAttribute('aria-disabled', String(!isUnlocked || button.disabled));
     });
 
     const fill = document.getElementById('stepperFill');
@@ -195,10 +186,10 @@
     const currentStation = story.stations.find(function (station) { return station.id === current; });
     const caption = document.getElementById('stepperCaption');
     if (caption && currentStation) {
-      caption.textContent = 'Station ' + current + ' ng ' + total + ' · ' + currentStation.title;
+      caption.textContent = 'ISTASYON ' + current + ' ng ' + total + ' · ' + currentStation.title;
     }
 
-    document.title = 'Station ' + current + ' · DALUM-AWIT — ' + (currentStation ? currentStation.title : 'Ang Paglalakbay ni Mutya');
+    document.title = 'ISTASYON ' + current + ' · DALUM-AWIT — ' + (currentStation ? currentStation.title : 'Ang Paglalakbay ni Mutya');
   }
 
   /* ------------------------------------------------------------
@@ -220,7 +211,7 @@
     }
 
     if (stationId === 3) {
-      return window.AppState.isDialogueDone(3) && window.QuizManager.isStationComplete(3);
+      return window.AppState.isDialogueDone(3) && window.Station3.isFlowComplete() && window.QuizManager.isStationComplete(3);
     }
 
     if (stationId === 4) {
@@ -237,8 +228,8 @@
   function completionHint(stationId) {
     if (stationId === 1) return 'Tapusin muna ang larawang kuwento at sagutan ang lahat ng tanong.';
     if (stationId === 2) return 'Buksan ang lahat ng pagsusuri at sagutan ang lahat ng tanong.';
-    if (stationId === 3) return 'Sagutan muna ang lahat ng tanong sa Station 3.';
-    if (stationId === 4) return 'Kumpletuhin ang paliwanag at sagutan ang lahat ng tanong sa Station 4.';
+    if (stationId === 3) return 'Pindutin ang lahat ng apat na yugto at sagutan ang mga tanong sa ISTASYON 3.';
+    if (stationId === 4) return 'Kumpletuhin ang paliwanag at sagutan ang lahat ng tanong sa ISTASYON 4.';
     return '';
   }
 
@@ -249,9 +240,22 @@
     const id = U.clamp(Number(stationId) || 1, 1, 5);
     const state = window.AppState.getState();
 
+    if (window.AppState.isSubmissionLocked() && id !== 5) return false;
+
     if (id > state.unlockedStation) {
-      App.showToast('Tapusin muna ang Station ' + state.unlockedStation + ' upang magpatuloy.');
+      App.showToast('Tapusin muna ang ISTASYON ' + state.unlockedStation + ' upang magpatuloy.');
       return false;
+    }
+
+    if (id > state.currentStation) {
+      if (id > 2 && !window.Station2.isLessonComplete()) {
+        App.showToast('Buksan muna ang bawat dropdown sa ISTASYON 2.');
+        return false;
+      }
+      if (id > 3 && !window.Station3.isFlowComplete()) {
+        App.showToast('Pindutin muna ang lahat ng apat na yugto sa ISTASYON 3.');
+        return false;
+      }
     }
 
     const sections = document.querySelectorAll('.station-view');
@@ -452,14 +456,9 @@
 
   function bindGlobalUI() {
     const helpDialog = document.getElementById('helpDialog');
-    const resetDialog = document.getElementById('resetDialog');
 
     document.getElementById('helpBtn').addEventListener('click', function () {
       openDialog(helpDialog);
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', function () {
-      openDialog(resetDialog);
     });
 
     document.querySelectorAll('[data-close-dialog]').forEach(function (button) {
@@ -468,19 +467,11 @@
       });
     });
 
-    [helpDialog, resetDialog].forEach(function (dialog) {
+    [helpDialog].forEach(function (dialog) {
       if (!dialog) return;
       dialog.addEventListener('click', function (event) {
         if (event.target === dialog) closeDialog(dialog);
       });
-    });
-
-    document.getElementById('confirmReset').addEventListener('click', function () {
-      if (window.ResultsStore && story) {
-        window.ResultsStore.syncNow(story, window.AppState.getState());
-      }
-      window.AppState.reset();
-      window.location.reload();
     });
 
     document.getElementById('brandHome').addEventListener('click', function (event) {
@@ -526,6 +517,7 @@
     bindGlobalUI();
     bindResultsSync();
     bindEntryFlow();
+    if (window.AppState.isSubmissionLocked()) enterStudentApp({ scroll: false, focus: false });
   }
 
   if (document.readyState === 'loading') {

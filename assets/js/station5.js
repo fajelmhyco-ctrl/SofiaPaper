@@ -1,5 +1,5 @@
 /* ============================================================
-   DALUM-AWIT · Station 5 — synthesis, summary, submission
+   DALUM-AWIT · ISTASYON 5 — synthesis, summary, submission
    ============================================================ */
 (function () {
   'use strict';
@@ -12,7 +12,6 @@
   let synthesis = [];
   let els = {};
   let submitting = false;
-  let submissionRequested = false;
 
   function selectedIssue() {
     const issueId = window.AppState.getState().station4.issue;
@@ -80,9 +79,32 @@
           item.classList.add('is-open');
           button.setAttribute('aria-expanded', 'true');
           item.querySelector('.synthesis-detail').setAttribute('aria-hidden', 'false');
+          window.AppState.addOpenedSynthesis(item.dataset.synthesis);
         }
+        updateRequirements();
       });
     });
+  }
+
+  function isSynthesisComplete() {
+    const opened = window.AppState.getState().station5.opened;
+    return synthesis.every(function (node) { return opened.indexOf(node.id) !== -1; });
+  }
+
+  function updateRequirements() {
+    const opened = window.AppState.getState().station5.opened;
+    const nextNode = synthesis.find(function (node) { return opened.indexOf(node.id) === -1; });
+    const count = synthesis.filter(function (node) { return opened.indexOf(node.id) !== -1; }).length;
+    const hasInsight = Boolean(els.insight.value.trim());
+    document.getElementById('synthesisInstructions').textContent = nextNode
+      ? 'Pindutin ' + (count ? 'naman' : 'muna') + ' ang ' + nextNode.label + '. Buksan at basahin ang bawat dropdown bago mag-submit. (' + count + ' / ' + synthesis.length + ')'
+      : 'Nabuksan mo na ang lahat ng dropdown. Isulat ang pinakamahalagang natutuhan mo sa ibaba.';
+    document.getElementById('submissionHint').textContent = nextNode
+      ? 'Buksan muna ang lahat ng dropdown sa sintesis (' + count + ' / ' + synthesis.length + ').'
+      : !hasInsight
+        ? 'Isulat muna ang iyong sagot sa “Ang pinakamahalagang natutuhan ko.”'
+        : 'Kumpleto ang sintesis at pagninilay. Tiyaking nasagutan ang lahat ng tanong bago mag-submit.';
+    els.submitBtn.disabled = submitting || window.AppState.isSubmissionLocked() || !isSynthesisComplete() || !hasInsight;
   }
 
   function syncSummary() {
@@ -102,7 +124,7 @@
       els.question.textContent = issue.question;
     } else {
       els.issue.textContent = 'Wala pang napiling isyu';
-      els.question.textContent = 'Bumalik sa Station 4 upang pumili ng isyung panlipunan at isulat ang iyong paliwanag.';
+      els.question.textContent = 'Bumalik sa ISTASYON 4 upang pumili ng isyung panlipunan at isulat ang iyong paliwanag.';
     }
 
     const decision = answer.decision;
@@ -128,18 +150,28 @@
     const state = window.AppState.getState();
     const name = String(state.student.name || '').trim();
     const section = String(state.student.section || '').trim();
-    const submittedAt = state.finalSubmissionAt || new Date().toISOString();
+    const submittedAt = state.finalSubmissionAt || state.finalSubmissionRequestedAt || new Date().toISOString();
 
     els.thankYouName.textContent = name || 'mag-aaral';
     els.thankYouSection.textContent = section || '—';
     els.thankYouDate.textContent = U.formatDate(submittedAt);
+    const confirmed = window.AppState.isSubmissionComplete();
+    document.getElementById('thankYouStatus').textContent = confirmed
+      ? 'Nai-submit at naitala na ang iyong mga sagot.'
+      : 'Naka-save sa device. Hinihintay ang pag-sync.';
+    document.getElementById('thankYouCopy').textContent = confirmed
+      ? 'Nai-save na ang lahat ng sagot mula sa ISTASYON 1 hanggang ISTASYON 5 sa online na database. Makikita na ito ng iyong guro sa admin dashboard.'
+      : 'Ipapadala ang mga sagot kapag online. Panatilihing bukas o muling buksan ang pahinang ito upang matapos ang pag-sync.';
+    document.getElementById('thankYouBadge').textContent = confirmed ? 'Nai-submit' : 'Nakapila';
+    window.App.refreshStepper();
+    window.StationViewport.finish();
 
     Array.prototype.forEach.call(els.station.children, function (child) {
       child.hidden = child !== els.thankYou;
     });
     els.thankYou.hidden = false;
 
-    document.title = 'Nai-submit · DALUM-AWIT';
+    document.title = (confirmed ? 'Nai-submit' : 'Hinihintay ang pag-sync') + ' · DALUM-AWIT';
 
     if (els.thankYou.dataset.visible !== 'true') {
       els.thankYou.dataset.visible = 'true';
@@ -162,7 +194,7 @@
 
   async function submitAnswers() {
     if (submitting) return;
-    if (window.AppState.isSubmissionComplete()) {
+    if (window.AppState.isSubmissionLocked()) {
       showThankYou();
       return;
     }
@@ -175,29 +207,66 @@
     window.AppState.setStudentField('section', els.section.value);
     window.AppState.setFinalInsight(els.insight.value);
 
+    if (!window.Station2.isLessonComplete() || !window.Station3.isFlowComplete()) {
+      const missingStation = !window.Station2.isLessonComplete() ? 2 : 3;
+      window.App.showToast('Kumpletuhin muna ang mga dropdown o yugto sa ISTASYON ' + missingStation + '.');
+      window.App.goToStation(missingStation);
+      return;
+    }
+    if (!isSynthesisComplete()) {
+      updateRequirements();
+      window.StationViewport.reveal(els.diagram);
+      window.App.showToast('Buksan muna ang bawat dropdown sa sintesis bago mag-submit.');
+      return;
+    }
+
+    if (!window.QuizManager.isAllComplete()) {
+      window.App.showToast('Sagutan muna ang lahat ng tanong bago mag-submit.');
+      window.StationViewport.openQuiz(5);
+      return;
+    }
+    const answer = selectedAnswer();
+    if (!answer.decision || String(answer.reflection || '').trim().length < 40) {
+      window.App.showToast('Kumpletuhin muna ang sagot at paliwanag sa ISTASYON 4.');
+      goEditAnswers();
+      return;
+    }
+    for (const field of [els.name, els.section, els.insight]) {
+      if (!field.value.trim()) {
+        window.StationViewport.reveal(field);
+        field.focus({ preventScroll: true });
+        window.App.showToast('Kumpletuhin ang pangalan, baitang at seksyon, at huling pagninilay.');
+        return;
+      }
+    }
+    // Persist the entire final snapshot before locking the attempt or sending it.
+    if (!window.OnlineStore.capture(story, window.AppState.getState(), { force: true, defer: true })) return;
+    window.AppState.markSubmissionPending();
+    window.ResultsStore.syncNow(story, window.AppState.getState());
+
     submitting = true;
-    submissionRequested = true;
     setSubmitBusy(true);
+    showThankYou();
 
     try {
+      // Let any autosave already finishing settle before the final forced sync.
+      await window.OnlineStore.flush();
       const confirmed = await window.OnlineStore.submit(story, window.AppState.getState());
       if (confirmed) {
         confirmSubmission();
       } else {
-        setSubmitBusy(false);
         window.App.showToast('Naka-save sa device ang mga sagot; ipapadala kapag nakakonekta online.', 6000);
       }
     } catch (error) {
-      setSubmitBusy(false);
-      window.App.showToast(error.message || 'Hindi naipadala ang mga sagot. Subukan muli.', 6000);
+      window.App.showToast('Naka-save sa device ang mga sagot; awtomatikong ipapadala kapag online.', 6000);
     } finally {
       submitting = false;
     }
   }
 
   function onSyncStatus(event) {
-    if (!submissionRequested || window.AppState.isSubmissionComplete()) return;
-    if (event.detail && event.detail.state === 'saved') {
+    if (!window.AppState.isSubmissionLocked() || window.AppState.isSubmissionComplete()) return;
+    if (event.detail && event.detail.state === 'saved' && window.OnlineStore.isSynced(story, window.AppState.getState())) {
       confirmSubmission();
     }
   }
@@ -205,21 +274,15 @@
   function goEditAnswers() {
     window.App.goToStation(4);
     window.setTimeout(function () {
-      const workspace = document.getElementById('issueWorkspace');
-      const target = workspace && !workspace.hidden ? workspace : document.getElementById('issueGrid');
-      if (target) {
-        target.scrollIntoView({
-          behavior: window.App.prefersReducedMotion() ? 'auto' : 'smooth',
-          block: 'start'
-        });
-      }
+      window.StationViewport.reveal(document.getElementById('reflectionInput'));
     }, 320);
   }
 
   function onShow() {
     window.QuizManager.paintStation(5);
     syncSummary();
-    if (window.AppState.isSubmissionComplete()) showThankYou();
+    updateRequirements();
+    if (window.AppState.isSubmissionLocked()) showThankYou();
   }
 
   function init(storyData) {
@@ -251,7 +314,6 @@
     els.thankYouName = document.getElementById('thankYouStudentName');
     els.thankYouSection = document.getElementById('thankYouSection');
     els.thankYouDate = document.getElementById('thankYouDate');
-    els.thankYouResetBtn = document.getElementById('thankYouResetBtn');
 
     buildBanner();
     buildSynthesis();
@@ -264,19 +326,15 @@
     });
     els.insight.addEventListener('input', function () {
       window.AppState.setFinalInsight(els.insight.value);
+      updateRequirements();
     });
 
     els.editBtn.addEventListener('click', goEditAnswers);
     els.submitBtn.addEventListener('click', submitAnswers);
-    document.getElementById('restartBtn2').addEventListener('click', function () {
-      window.App.openResetDialog();
-    });
-    els.thankYouResetBtn.addEventListener('click', function () {
-      window.App.openResetDialog();
-    });
 
     document.addEventListener('dalum:sync-status', onSyncStatus);
     syncSummary();
+    updateRequirements();
   }
 
   window.Station5 = {

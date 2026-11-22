@@ -1,5 +1,5 @@
 /* ============================================================
-   DALUM-AWIT · Station 2 — interactive lyric analysis
+   DALUM-AWIT · ISTASYON 2 — interactive lyric analysis
    ============================================================ */
 (function () {
   'use strict';
@@ -52,6 +52,10 @@
     return window.AppState.getState().station2.opened.indexOf(lyricId) !== -1;
   }
 
+  function isLessonComplete() {
+    return lesson.lyrics.every(function (lyric) { return isOpened(lyric.id); });
+  }
+
   function applyOpenState() {
     els.cards.querySelectorAll('.lyric-card').forEach(function (card) {
       const lyricId = card.dataset.lyric;
@@ -76,12 +80,17 @@
     const complete = lessonComplete && quizComplete;
     els.closing.hidden = !lessonComplete;
     els.next.disabled = !complete;
-    els.openAll.hidden = lessonComplete;
+    els.openAll.disabled = !lessonComplete;
+    els.openAll.title = lessonComplete ? 'Buksan muli ang lahat ng nabasang card' : 'Pindutin muna ang bawat dropdown nang paisa-isa.';
+    const nextLyric = lesson.lyrics.find(function (lyric) { return !isOpened(lyric.id); });
+    document.getElementById('lyricInstructions').textContent = nextLyric
+      ? 'Pindutin ' + (count ? 'naman' : 'muna') + ' ang “' + nextLyric.line + '” upang buksan ang pagsusuri. Buksan ang bawat dropdown bago magpatuloy. (' + count + ' / ' + total + ')'
+      : 'Nabuksan mo na ang lahat ng dropdown. Sagutan ang mga tanong upang magpatuloy.';
     els.hint.textContent = !lessonComplete
       ? 'Buksan ang lahat ng card upang magpatuloy.'
       : !quizComplete
-        ? 'Sagutan ang lahat ng tanong sa Station 2.'
-        : 'Kumpleto ang pagsusuri. Handa ka nang magpatuloy sa Station 3.';
+        ? 'Sagutan ang lahat ng tanong sa ISTASYON 2.'
+        : 'Kumpleto ang pagsusuri. Handa ka nang magpatuloy sa ISTASYON 3.';
   }
 
   function openCard(card, shouldToast) {
@@ -115,7 +124,7 @@
   }
 
   function openAll() {
-    window.AppState.openAllLyrics(lesson.lyrics.map(function (lyric) { return lyric.id; }));
+    if (!isLessonComplete()) return;
     applyOpenState();
     updateProgress();
     window.App.showToast('Bukas na ang lahat ng card. Maaari mong suriin ang bawat linya.');
@@ -159,6 +168,7 @@
 
   window.Station2 = {
     init: init,
-    onShow: onShow
+    onShow: onShow,
+    isLessonComplete: isLessonComplete
   };
 })();

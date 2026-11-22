@@ -90,7 +90,8 @@
         opened: []
       },
       station3: {
-        flowNode: 'pagtatanim'
+        flowNode: 'pagtatanim',
+        visited: []
       },
       station4: {
         issue: null,
@@ -100,12 +101,16 @@
           c: { decision: null, reflection: '' }
         }
       },
+      station5: {
+        opened: []
+      },
       student: {
         name: '',
         section: ''
       },
       finalInsight: '',
       finalSubmissionAt: null,
+      finalSubmissionRequestedAt: null,
       startedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -162,6 +167,8 @@
     if (!Array.isArray(state.visited) || !state.visited.length) state.visited = [state.currentStation];
     if (!Array.isArray(state.completed)) state.completed = [];
     if (!Array.isArray(state.station2.opened)) state.station2.opened = [];
+    if (!Array.isArray(state.station3.visited)) state.station3.visited = [];
+    if (!Array.isArray(state.station5.opened)) state.station5.opened = [];
     if (!state.attemptId) state.attemptId = createAttemptId();
     if (!isPlainObject(state.pictureSlides)) state.pictureSlides = { index: 0, complete: false };
     state.pictureSlides.index = Math.max(0, Number(state.pictureSlides.index) || 0);
@@ -169,6 +176,12 @@
     if (!isPlainObject(state.assessment)) state.assessment = { answers: {}, submittedAt: null };
     if (!isPlainObject(state.assessment.answers)) state.assessment.answers = {};
     state.finalSubmissionAt = state.finalSubmissionAt ? String(state.finalSubmissionAt) : null;
+
+    if (state.assessment.answers.q4) state.assessment.answers.q4.stationId = 5;
+    if (state.finalSubmissionAt || state.finalSubmissionRequestedAt) {
+      state.currentStation = 5;
+      state.unlockedStation = 5;
+    }
 
     return state;
   }
@@ -237,7 +250,7 @@
 
     setStation(stationId) {
       const id = window.DalumUtils.clamp(Number(stationId) || 1, 1, 5);
-      if (id > state.unlockedStation) return false;
+      if (id > state.unlockedStation || (this.isSubmissionLocked() && id !== 5)) return false;
       state.currentStation = id;
       addUnique(state.visited, id);
       commit();
@@ -281,7 +294,7 @@
 
     setQuizAnswer(questionId, stationId, answerId, isCorrect) {
       const id = String(questionId || '');
-      if (!id || state.assessment.answers[id]) return false;
+      if (this.isSubmissionLocked() || !id || state.assessment.answers[id]) return false;
       state.assessment.answers[id] = {
         stationId: Number(stationId) || 1,
         answerId: String(answerId || ''),
@@ -304,6 +317,17 @@
       return true;
     },
 
+    isSubmissionLocked() {
+      return Boolean(state.finalSubmissionRequestedAt || state.finalSubmissionAt);
+    },
+
+    markSubmissionPending() {
+      state.finalSubmissionRequestedAt = state.finalSubmissionRequestedAt || new Date().toISOString();
+      state.currentStation = 5;
+      persist();
+      emit();
+    },
+
     isSubmissionComplete() {
       return Boolean(state.finalSubmissionAt);
     },
@@ -311,6 +335,7 @@
     markSubmissionComplete() {
       if (state.finalSubmissionAt) return false;
       state.finalSubmissionAt = new Date().toISOString();
+      addUnique(state.completed, 5);
       persist();
       emit();
       return true;
@@ -329,11 +354,20 @@
     },
 
     setFlowNode(nodeId) {
+      if (this.isSubmissionLocked()) return;
       state.station3.flowNode = nodeId;
+      addUnique(state.station3.visited, nodeId);
+      commit();
+    },
+
+    addOpenedSynthesis(nodeId) {
+      if (this.isSubmissionLocked()) return;
+      addUnique(state.station5.opened, nodeId);
       commit();
     },
 
     selectIssue(issueId) {
+      if (this.isSubmissionLocked()) return;
       state.station4.issue = issueId;
       commit();
     },
@@ -343,6 +377,7 @@
     },
 
     setDecision(issueId, decision) {
+      if (this.isSubmissionLocked()) return;
       if (!state.station4.answers[issueId]) {
         state.station4.answers[issueId] = { decision: null, reflection: '' };
       }
@@ -352,6 +387,7 @@
     },
 
     setReflection(issueId, text) {
+      if (this.isSubmissionLocked()) return;
       if (!state.station4.answers[issueId]) {
         state.station4.answers[issueId] = { decision: null, reflection: '' };
       }
@@ -361,12 +397,14 @@
     },
 
     setStudentField(field, value) {
+      if (this.isSubmissionLocked()) return;
       if (field !== 'name' && field !== 'section') return;
       state.student[field] = String(value || '');
       commit();
     },
 
     setFinalInsight(text) {
+      if (this.isSubmissionLocked()) return;
       state.finalInsight = String(text || '');
       state.insightAt = new Date().toISOString();
       commit();
@@ -375,18 +413,6 @@
     saveNow() {
       window.clearTimeout(saveTimer);
       persist();
-    },
-
-    reset() {
-      window.clearTimeout(saveTimer);
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch (error) {
-        /* Ignore storage failures. */
-      }
-      state = createDefaultState();
-      persist();
-      emit();
     }
   };
 

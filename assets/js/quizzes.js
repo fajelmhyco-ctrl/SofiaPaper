@@ -191,7 +191,7 @@
     const questions = questionsFor(station.id);
     if (!mount || !questions.length) return;
 
-    const label = station.quiz.label || ('Mga Tanong sa Station ' + station.id);
+    const label = station.quiz.label || ('Mga Tanong sa ISTASYON ' + station.id);
     mount.classList.add('station-quiz-set');
     mount.innerHTML = [
       '<div class="quiz-set-heading">',

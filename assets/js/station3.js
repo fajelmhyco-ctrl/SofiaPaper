@@ -1,5 +1,5 @@
 /* ============================================================
-   DALUM-AWIT · Station 3 — interactive food-security flowchart
+   DALUM-AWIT · ISTASYON 3 — interactive food-security flowchart
    ============================================================ */
 (function () {
   'use strict';
@@ -64,6 +64,7 @@
     if (!nodes.some(function (node) { return node.id === nodeId; })) return;
     window.AppState.setFlowNode(nodeId);
     renderDetail();
+    updateNext();
   }
 
   function buildFlow() {
@@ -113,11 +114,24 @@
     }
   }
 
+  function isFlowComplete() {
+    const visited = window.AppState.getState().station3.visited;
+    return nodes.every(function (node) { return visited.indexOf(node.id) !== -1; });
+  }
+
   function updateNext() {
     const quizComplete = window.QuizManager.isStationComplete(3);
-    els.next.disabled = !quizComplete;
-    els.hint.textContent = quizComplete
-      ? 'Nasagutan mo na ang lahat. Maaari nang magpatuloy sa Station 4.'
+    const visited = window.AppState.getState().station3.visited;
+    const nextNode = nodes.find(function (node) { return visited.indexOf(node.id) === -1; });
+    const count = nodes.filter(function (node) { return visited.indexOf(node.id) !== -1; }).length;
+    document.getElementById('flowInstructions').textContent = nextNode
+      ? 'Pindutin ' + (count ? 'naman' : 'muna') + ' ang ' + nextNode.label + '. Pindutin at basahin ang lahat ng apat na yugto bago magpatuloy. (' + count + ' / ' + nodes.length + ')'
+      : 'Nabuksan mo na ang lahat ng apat na yugto. Sagutan ang mga tanong upang magpatuloy.';
+    els.next.disabled = !quizComplete || !isFlowComplete();
+    els.hint.textContent = nextNode
+      ? 'Pindutin muna ang lahat ng yugto sa daloy ng pagkain bago magpatuloy.'
+      : quizComplete
+      ? 'Nasagutan mo na ang lahat. Maaari nang magpatuloy sa ISTASYON 4.'
       : 'Sagutan ang lahat ng tanong upang magpatuloy.';
   }
 
@@ -136,6 +150,7 @@
     els.note.textContent = story.flowNote || '';
     buildFlow();
     renderDetail();
+    updateNext();
 
     els.next.addEventListener('click', function () {
       if (els.next.disabled) return;
@@ -150,6 +165,7 @@
   window.Station3 = {
     init: init,
     onShow: onShow,
-    reveal: reveal
+    reveal: reveal,
+    isFlowComplete: isFlowComplete
   };
 })();

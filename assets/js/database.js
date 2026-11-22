@@ -53,7 +53,6 @@
     queue[key] = { payload, signature };
     try { write(QUEUE, queue); }
     catch (_) { status('error', 'Hindi mai-save ang sagot. Puno o naka-block ang browser storage.'); return false; }
-    flush();
     return true;
   }
   function flush() {
@@ -95,9 +94,8 @@
       return false;
     }
   }
-  function capture(story, state, options) {
-    const force = Boolean(options && options.force);
-    let captured = true;
+  function payloads(story, state) {
+    const records = [];
     const common = {
       attempt_id: state.attemptId, student_name: state.student.name,
       section: state.student.section, started_at: state.startedAt
@@ -107,32 +105,51 @@
         const answer = state.assessment.answers[question.id];
         if (!answer) return;
         const option = question.options.find(item => item.id === answer.answerId);
-        if (!enqueue(state.attemptId + ':' + question.id, Object.assign({}, common, {
+        records.push(Object.assign({}, common, {
           question_id: question.id, station: station.id, question: question.question,
           selected_id: answer.answerId, selected_answer: option ? option.text : answer.answerId,
           kind: 'quiz', answered_at: answer.answeredAt
-        }), force)) captured = false;
+        }));
       });
     });
     (story.issues || []).forEach(issue => {
       const answer = state.station4.answers[issue.id];
       if (!answer || (!answer.decision && !answer.reflection)) return;
-      if (!enqueue(state.attemptId + ':issue-' + issue.id, Object.assign({}, common, {
+      records.push(Object.assign({}, common, {
         question_id: 'issue-' + issue.id, station: 4, question: issue.question,
         selected_id: answer.decision || '', selected_answer: answer.reflection || '',
         kind: 'reflection', answered_at: answer.answeredAt || state.updatedAt
-      }), force)) captured = false;
+      }));
     });
-    if (state.finalInsight.trim() && !enqueue(state.attemptId + ':insight', Object.assign({}, common, {
+    if (state.finalInsight.trim()) records.push(Object.assign({}, common, {
       question_id: 'insight', station: 5, question: 'Ang pinakamahalagang natutuhan ko',
       selected_id: '', selected_answer: state.finalInsight, kind: 'insight',
       answered_at: state.insightAt || state.updatedAt
-    }), force)) captured = false;
+    }));
+    return records;
+  }
+  function capture(story, state, options) {
+    let captured = true;
+    payloads(story, state).forEach(payload => {
+      if (!enqueue(state.attemptId + ':' + payload.question_id, payload, Boolean(options && options.force))) captured = false;
+    });
+    // Queue the entire snapshot before starting transport or announcing success.
+    if (!(options && options.defer)) flush();
     return captured;
+  }
+  function isSynced(story, state) {
+    const sent = read(SENT);
+    const queue = read(QUEUE);
+    const records = payloads(story, state);
+    return records.length > 0 && records.every(payload => {
+      const key = state.attemptId + ':' + payload.question_id;
+      return !queue[key] && sent[key] === JSON.stringify(payload);
+    });
   }
   async function submit(story, state) {
     if (!capture(story, state, { force: true })) return false;
-    return flush();
+    await flush();
+    return isSynced(story, state);
   }
   async function allAnswers() {
     const db = await client();
@@ -162,7 +179,7 @@
     if (!result.data.length) throw new Error('Walang nabago. I-refresh ang tala o mag-sign in muli.');
     return result.data[0];
   }
-  window.OnlineStore = { configured, client, capture, flush, submit, allAnswers, adminSession, mutate };
+  window.OnlineStore = { configured, client, capture, flush, submit, isSynced, allAnswers, adminSession, mutate };
   if (document.body.dataset.admin !== 'true') {
     window.addEventListener('online', () => { clearTimeout(retryTimer); retryTimer = null; flush(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });

@@ -18,7 +18,8 @@
     return node;
   }
   function open(view, mode) {
-    if (mode !== 'info' && !window.AppState.isDialogueDone(view.id)) return;
+    if (window.AppState.isSubmissionLocked()) return;
+    if (mode !== 'info' && [1, 3, 4].includes(view.id) && !window.AppState.isDialogueDone(view.id)) return;
     view.mode = mode;
     view.part = 0;
     view.subpart = 0;
@@ -45,8 +46,52 @@
     return root;
   }
   function fitTask(view, page) {
+    // Restore full text before measuring again, including after a resize.
+    (view.textFragments || []).forEach(fragment => {
+      if (fragment.node.textContent === fragment.first) fragment.node.textContent = fragment.text;
+      fragment.clones.forEach(node => node.remove());
+    });
+    view.textFragments = [];
     const nested = page.root.querySelector('.issue-grid, .flow-detail-inner, .point-list');
-    const units = Array.from((nested || page.root).children);
+    const expanded = page.root.querySelector('.lyric-card.is-open, .synthesis-item.is-open');
+    let units = expanded
+      ? Array.from(expanded.querySelectorAll('.lyric-toggle, .analysis-block, .synthesis-node, .synthesis-detail-inner > *'))
+      : Array.from((nested || page.root).children);
+    const limit = view.content.clientHeight - 8;
+    units.forEach(node => { node.hidden = true; });
+    units = units.flatMap(node => {
+      node.hidden = false;
+      const parts = [node];
+      if (node.tagName === 'P' && !node.childElementCount && page.root.scrollHeight > limit) {
+        const text = node.textContent;
+        const characters = Array.from(text);
+        const chunks = [];
+        let start = 0;
+        while (start < characters.length) {
+          let low = 1, high = characters.length - start, length = 1;
+          while (low <= high) {
+            const middle = Math.floor((low + high) / 2);
+            node.textContent = characters.slice(start, start + middle).join('');
+            if (page.root.scrollHeight <= limit) { length = middle; low = middle + 1; }
+            else high = middle - 1;
+          }
+          chunks.push(characters.slice(start, start + length).join(''));
+          start += length;
+        }
+        node.textContent = chunks[0];
+        chunks.slice(1).forEach(text => {
+          const clone = node.cloneNode(false);
+          clone.removeAttribute('id');
+          clone.textContent = text;
+          clone.hidden = true;
+          parts[parts.length - 1].after(clone);
+          parts.push(clone);
+        });
+        view.textFragments.push({ node, text, first: chunks[0], clones: parts.slice(1) });
+      }
+      node.hidden = true;
+      return parts;
+    });
     units.forEach(node => { node.hidden = false; });
     view.taskGroups = [units];
     if (page.root.scrollHeight > view.content.clientHeight - 8) {
@@ -88,7 +133,8 @@
       options.hidden = false;
       choices.forEach(node => { node.hidden = false; });
       feedback.hidden = true;
-      view.title.textContent = 'Station ' + view.id + ' · Tanong ' + (view.question + 1) + ' / ' + view.cards.length;
+      const currentQuestion = window.QuizManager.questionsFor(view.id)[view.question];
+      view.title.textContent = 'ISTASYON ' + view.id + ' · Tanong #' + currentQuestion.number + ' · ' + (view.question + 1) + ' / ' + view.cards.length;
       // On smaller viewports the prompt and choices become consecutive pages.
       view.split = card.scrollHeight > view.content.clientHeight - 8;
       if (view.split) {
@@ -127,14 +173,24 @@
     } else {
       const pages = view.mode === 'info' ? view.info : view.tasks;
       const page = pages[Math.min(view.part, pages.length - 1)];
+      view.tasks.forEach(task => { task.root.hidden = true; });
+      if (page.container) page.container.hidden = false;
       page.root.hidden = false;
       fitTask(view, page);
-      view.title.textContent = 'Station ' + view.id + ' · ' + page.name;
+      view.title.textContent = 'ISTASYON ' + view.id + ' · ' + page.name;
       view.back.disabled = view.part === 0 && view.subpart === 0;
-      view.next.textContent = view.part === pages.length - 1 && view.subpart === view.taskGroups.length - 1 ? 'Bumalik sa tagpo' : 'Susunod';
+      view.next.textContent = view.part === pages.length - 1 && view.subpart === view.taskGroups.length - 1 ? 'Bumalik sa istasyon' : 'Susunod';
       if (view.mode === 'tasks' && view.id === 4 && view.part === 1 &&
           view.subpart === view.taskGroups.length - 1 && !window.AppState.getState().station4.issue) {
         view.next.disabled = true;
+      }
+      if (view.mode === 'tasks' && view.id === 3 && view.part === 1 &&
+          view.subpart === view.taskGroups.length - 1 && !window.Station3.isFlowComplete()) {
+        view.next.disabled = true;
+      }
+      if (view.mode === 'tasks' && view.id === 3 && view.part === 2 &&
+          view.subpart === view.taskGroups.length - 1 && !window.Station3.isFlowComplete()) {
+        view.next.textContent = 'Susunod na yugto';
       }
     }
     view.content.scrollTop = 0;
@@ -145,6 +201,15 @@
       const pages = view.mode === 'info' ? view.info : view.tasks;
       if (direction > 0 && view.subpart < view.taskGroups.length - 1) { view.subpart++; paint(view); return; }
       if (direction < 0 && view.subpart > 0) { view.subpart--; paint(view); return; }
+      if (direction > 0 && view.id === 3 && view.mode === 'tasks') {
+        if (view.part === 1 && !window.Station3.isFlowComplete()) return;
+        if (view.part === 2 && !window.Station3.isFlowComplete()) {
+          view.part = 1;
+          view.subpart = 0;
+          paint(view);
+          return;
+        }
+      }
       if (direction > 0 && view.part >= pages.length - 1) return close(view);
       view.part = Math.max(0, view.part + direction);
       view.subpart = 0;
@@ -169,7 +234,7 @@
     story = data;
     fixed.forEach(id => {
       const section = document.getElementById('station-' + id);
-      const activity = document.getElementById('station' + id + 'Activity');
+      const activity = document.getElementById('station' + id + 'Activity') || section;
       const dialog = el('dialog', 'app-dialog viewport-dialog');
       dialog.id = 'station-dialog-' + id;
       const title = el('p', 'card-kicker');
@@ -211,7 +276,7 @@
         const flow = activity.querySelector('.flow-card');
         task(view, Array.from(flow.children).slice(0, 3), 'Ang daloy ng pagkain');
         const flowButtons = document.getElementById('foodFlow');
-        task(view, [flowButtons], 'Pumili ng yugto');
+        task(view, [document.getElementById('flowInstructions'), flowButtons], 'Pumili ng yugto');
         task(view, [document.getElementById('flowDetail')], 'Pagsusuri ng yugto');
         task(view, [document.getElementById('flowNote')], 'Tandaan');
         flowButtons.addEventListener('click', event => {
@@ -236,9 +301,9 @@
       }
       const final = task(view, [activity.querySelector('.station-nav')], 'Magpatuloy');
       final.prepend(button('Balikan ang mga tanong', () => open(view, 'quiz')));
-      activity.hidden = true;
+      if (activity !== section) activity.hidden = true;
       // Modules still own their state and original controls; only their layout moves.
-      activity.classList.add('viewport-source');
+      if (activity !== section) activity.classList.add('viewport-source');
       if (id === 1) document.getElementById('station1Review').addEventListener('click', () => close(view));
       dialog.addEventListener('close', () => { view.launch.focus({ preventScroll: true }); });
       dialog.addEventListener('cancel', () => { view.feedback = false; });
@@ -273,5 +338,29 @@
     if (view.tasksButton) view.tasksButton.hidden = false;
     if (active === id) open(view, 'quiz');
   }
-  window.StationViewport = { init, show, complete };
+  function reveal(node) {
+    if (!node) return;
+    for (const view of Object.values(views)) {
+      const index = view.tasks.findIndex(page => page.root.contains(node));
+      if (index < 0) continue;
+      open(view, 'tasks');
+      view.part = index;
+      paint(view);
+      const group = view.taskGroups.findIndex(nodes => nodes.some(item => item === node || item.contains(node)));
+      if (group >= 0) { view.subpart = group; paint(view); }
+      return;
+    }
+    node.scrollIntoView({ behavior: window.App.prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+  }
+  function finish() {
+    Object.values(views).forEach(view => { if (view.dialog.open) view.dialog.close(); });
+    document.querySelector('.stepper-wrap').hidden = true;
+  }
+  function openQuiz(id) {
+    if (views[id]) return open(views[id], 'quiz');
+    const mount = document.getElementById('station' + id + 'Quiz');
+    const unanswered = mount && Array.from(mount.querySelectorAll('[data-quiz-question]')).find(card => !window.AppState.getQuizAnswer(card.dataset.quizQuestion));
+    reveal(unanswered || mount);
+  }
+  window.StationViewport = { init, show, complete, reveal, finish, openQuiz };
 })();

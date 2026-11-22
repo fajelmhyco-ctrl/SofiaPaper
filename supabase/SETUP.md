@@ -19,6 +19,11 @@ Students can submit through the authenticated function but cannot read other
 students' answers, edit admin corrections, or delete records. Admins can create,
 read, update, and delete answers. Re-running the SQL preserves existing records.
 
+For an existing installation, run the updated `schema.sql` once after the
+Question #4 move. It changes existing `q4` rows from station 1 to station 5,
+updates station metadata on subsequent submissions, and keeps older offline
+queues from assigning Question #4 back to station 1. Answer text is preserved.
+
 ## 2. Enable student sign-in
 
 In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
@@ -50,7 +55,8 @@ confirms success; failures remain visible in the editor.
 5. Take the student browser offline, answer another question, then reconnect.
    The queued response should arrive once, and deleted/edited rows must stay so.
 
-Names are optional until the existing Station 5 name field is filled. Earlier
+Names are optional during the lesson; final Submit requires the Istasyon 5 name,
+section, final insight, all quiz answers, and the issue response. Earlier
 answers carry the unique attempt identifier and receive the name on later sync.
 Station 4 decisions/reflections and Station 5 final insights are saved as well.
 Admin corrections affect the online research records; they do not rewrite a
@@ -59,6 +65,9 @@ student's already displayed quiz feedback or completed lesson state.
 Answers are durably queued in the student's browser before network submission.
 Keep that browser's site storage until pending answers are sent. The original
 local progress and local results history remain available for recovery.
+Final submission locks the attempt and persists across refreshes. While offline,
+the completion view explicitly says that synchronization is pending; it confirms
+online receipt only after the current attempt's complete snapshot is acknowledged.
 
 ## Current verification
 

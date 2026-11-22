@@ -81,12 +81,14 @@ begin
     selected_id, selected_answer, kind, started_at, answered_at
   ) values (
     caller, attempt, coalesce(payload ->> 'student_name', ''), coalesce(payload ->> 'section', ''),
-    (payload ->> 'station')::integer, question_key, payload ->> 'question',
+    case when question_key = 'q4' then 5 else (payload ->> 'station')::integer end,
+    question_key, payload ->> 'question',
     coalesce(payload ->> 'selected_id', ''), coalesce(payload ->> 'selected_answer', ''),
     payload ->> 'kind', (payload ->> 'started_at')::timestamptz, (payload ->> 'answered_at')::timestamptz
   ) on conflict (attempt_id, question_id) do update set
     student_name = excluded.student_name,
     section = excluded.section,
+    station = excluded.station,
     selected_id = case when student_answers.kind = 'quiz' then student_answers.selected_id else excluded.selected_id end,
     selected_answer = case when student_answers.kind = 'quiz' then student_answers.selected_answer else excluded.selected_answer end,
     answered_at = greatest(student_answers.answered_at, excluded.answered_at)
@@ -96,6 +98,10 @@ end;
 $$;
 revoke all on function public.submit_student_answer(jsonb) from public, anon;
 grant execute on function public.submit_student_answer(jsonb) to authenticated;
+
+-- Question #4 now belongs to Istasyon 5, including already saved responses.
+update public.student_answers set station = 5
+where question_id = 'q4' and station = 1 and kind = 'quiz';
 
 do $$ begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime'

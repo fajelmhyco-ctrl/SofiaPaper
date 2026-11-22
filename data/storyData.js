@@ -129,7 +129,7 @@ window.DALUM_AWIT_DATA = {
         }
       ],
       "quiz": {
-        "label": "Station 1 — Ang Pagkikita kay Mang Isko",
+        "label": "ISTASYON 1 — Ang Pagkikita kay Mang Isko",
         "questions": [
           {
             "id": "q1",
@@ -225,37 +225,6 @@ window.DALUM_AWIT_DATA = {
             ]
           },
           {
-            "id": "q4",
-            "number": 4,
-            "question": "Nang umuwi si Mutya at makausap ang kaniyang Tatay, alin sa mga sumusunod na tiyak na isyung panlipunan ang direktang tinukoy na kinakaharap ng mga magsasaka sa kasalukuyan?",
-            "options": [
-              {
-                "id": "a",
-                "text": "Pagkakaroon ng labis na suplay ng inaning palay",
-                "correct": false,
-                "feedback": "Hindi ito ang tamang sagot."
-              },
-              {
-                "id": "b",
-                "text": "Kakulangan ng mga kalsada patungo sa pamilihan",
-                "correct": false,
-                "feedback": "Hindi ito ang tamang sagot."
-              },
-              {
-                "id": "c",
-                "text": "Kakulangan ng suporta at modernong kagamitan sa pagsasaka",
-                "correct": true,
-                "feedback": "Tama. Ito ang tiyak na isyung panlipunang tinukoy sa kuwento."
-              },
-              {
-                "id": "d",
-                "text": "Pagkaubos ng mga kabataang nais maging magsasaka",
-                "correct": false,
-                "feedback": "Hindi ito ang tamang sagot."
-              }
-            ]
-          },
-          {
             "id": "q5",
             "number": 5,
             "question": "Anong kontemporaryong isyu ang maiuugnay sa pisikal na sakripisyong inilalarawan sa kanta?",
@@ -341,7 +310,7 @@ window.DALUM_AWIT_DATA = {
         "closing": "Kapag pinagsama-sama, ang mga salita sa awit ay hindi lamang paglalarawan ng trabaho. Sila ay patunay ng karanasan, sakripisyo, at katatagan ng magsasaka."
       },
       "quiz": {
-        "label": "Station 2 — Ang mga Salitang may Ipinahihiwatig",
+        "label": "ISTASYON 2 — Ang mga Salitang may Ipinahihiwatig",
         "questions": [
           {
             "id": "q6",
@@ -562,7 +531,7 @@ window.DALUM_AWIT_DATA = {
         }
       ],
       "quiz": {
-        "label": "Station 3 — Ang Likod ng Awit",
+        "label": "ISTASYON 3 — Ang Likod ng Awit",
         "questions": [
           {
             "id": "q11",
@@ -776,7 +745,7 @@ window.DALUM_AWIT_DATA = {
         }
       ],
       "quiz": {
-        "label": "Station 4 — Ang mga Isyung Nakatago sa Likod ng Awit",
+        "label": "ISTASYON 4 — Ang mga Isyung Nakatago sa Likod ng Awit",
         "questions": [
           {
             "id": "q16",
@@ -955,8 +924,39 @@ window.DALUM_AWIT_DATA = {
       "reflectionLabel": "Ang pinakamahalagang natutuhan ko",
       "reflectionPrompt": "Ano ang pinakamahalagang natutuhan mo mula sa paglalakbay ni Mutya? Paano ito nagbabago sa paraan ng iyong pagtingin sa pagkain at sa mga magsasaka?",
       "quiz": {
-        "label": "Station 5 — Ang Huling Hakbang",
+        "label": "ISTASYON 5 — Ang Huling Hakbang",
         "questions": [
+          {
+            "id": "q4",
+            "number": 4,
+            "question": "Nang umuwi si Mutya at makausap ang kaniyang Tatay, alin sa mga sumusunod na tiyak na isyung panlipunan ang direktang tinukoy na kinakaharap ng mga magsasaka sa kasalukuyan?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Pagkakaroon ng labis na suplay ng inaning palay",
+                "correct": false,
+                "feedback": "Hindi ito ang tamang sagot."
+              },
+              {
+                "id": "b",
+                "text": "Kakulangan ng mga kalsada patungo sa pamilihan",
+                "correct": false,
+                "feedback": "Hindi ito ang tamang sagot."
+              },
+              {
+                "id": "c",
+                "text": "Kakulangan ng suporta at modernong kagamitan sa pagsasaka",
+                "correct": true,
+                "feedback": "Tama. Ito ang tiyak na isyung panlipunang tinukoy sa kuwento."
+              },
+              {
+                "id": "d",
+                "text": "Pagkaubos ng mga kabataang nais maging magsasaka",
+                "correct": false,
+                "feedback": "Hindi ito ang tamang sagot."
+              }
+            ]
+          },
           {
             "id": "q21",
             "number": 21,

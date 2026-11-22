@@ -40,9 +40,6 @@
       <rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
       <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
     </symbol>
-    <symbol id="i-reset" viewBox="0 0 24 24">
-      <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 3.5v5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
     <symbol id="i-help" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
       <path d="M9.7 9a2.4 2.4 0 0 1 4.7.7c0 1.6-2.4 1.9-2.4 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -141,9 +138,6 @@
         <button class="icon-button" id="helpBtn" type="button" aria-label="Tulong at gabay" title="Tulong at gabay">
           <svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>
         </button>
-        <button class="icon-button" id="resetBtn" type="button" aria-label="Simulan muli" title="Simulan muli">
-          <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
-        </button>
       </div>
     </div>
 
@@ -153,7 +147,7 @@
         <span class="stepper-fill" id="stepperFill" aria-hidden="true"></span>
         <ol class="stepper-list" id="stepper"></ol>
       </div>
-      <p class="stepper-caption" id="stepperCaption" aria-live="polite">Station 1 ng 5 · Sa Gitna ng Palayan</p>
+      <p class="stepper-caption" id="stepperCaption" aria-live="polite">ISTASYON 1 ng 5 · Sa Gitna ng Palayan</p>
     </nav>
   </header>
 
@@ -174,7 +168,7 @@
             </button>
             <p class="nav-hint" id="station1Hint">Sagutin ang tsek upang magpatuloy.</p>
             <button class="btn btn-primary" type="button" id="station1Next" disabled>
-              Magpatuloy sa Station 2
+              Magpatuloy sa ISTASYON 2
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
             </button>
           </div>
@@ -201,7 +195,8 @@
           <button class="btn btn-small btn-ghost" type="button" id="openAllLyrics">Buksan lahat</button>
         </div>
 
-        <div class="lyric-list" id="lyricCards"></div>
+        <p class="activity-lede" id="lyricInstructions" aria-live="polite">Pindutin muna ang unang dropdown. Buksan ang bawat pagsusuri bago magpatuloy.</p>
+        <div class="lyric-list" id="lyricCards" aria-describedby="lyricInstructions"></div>
 
         <div class="insight-card" id="station2Closing" hidden>
           <div class="insight-icon" aria-hidden="true">
@@ -215,11 +210,11 @@
         <div class="station-nav">
           <button class="btn btn-ghost" type="button" data-back="1">
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
-            Station 1
+            ISTASYON 1
           </button>
           <p class="nav-hint" id="station2Hint">Buksan ang lahat ng card upang magpatuloy.</p>
           <button class="btn btn-primary" type="button" id="station2Next" disabled>
-            Magpatuloy sa Station 3
+            Magpatuloy sa ISTASYON 3
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
           </button>
         </div>
@@ -238,7 +233,8 @@
             <h2>Ang Paikot na Daloy ng Pagkain</h2>
             <p class="activity-lede">Pindutin ang bawat yugto upang makita ang kaugnayan nito sa awit at sa buhay ng magsasaka.</p>
 
-            <div class="food-flow" id="foodFlow" aria-label="Daloy ng pagkain"></div>
+            <p class="activity-lede" id="flowInstructions" aria-live="polite">Pindutin muna ang Pagtatanim, pagkatapos ang Paghihirap, Pag-aani, at Pagkain.</p>
+            <div class="food-flow" id="foodFlow" aria-label="Daloy ng pagkain" aria-describedby="flowInstructions"></div>
             <div class="flow-detail" id="flowDetail" aria-live="polite"></div>
             <p class="flow-note" id="flowNote"></p>
           </article>
@@ -248,11 +244,11 @@
           <div class="station-nav">
             <button class="btn btn-ghost" type="button" data-back="2">
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
-              Station 2
+              ISTASYON 2
             </button>
             <p class="nav-hint" id="station3Hint">Sagutan ang lahat ng tanong upang magpatuloy.</p>
             <button class="btn btn-primary" type="button" id="station3Next" disabled>
-              Magpatuloy sa Station 4
+              Magpatuloy sa ISTASYON 4
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
             </button>
           </div>
@@ -321,11 +317,11 @@
           <div class="station-nav">
             <button class="btn btn-ghost" type="button" data-back="3">
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
-              Station 3
+              ISTASYON 3
             </button>
             <p class="nav-hint" id="station4Hint">Pumili ng isyu, sagutin ang tanong, at magbigay ng paliwanag.</p>
             <button class="btn btn-primary" type="button" id="station4Next" disabled>
-              Magpatuloy sa Station 5
+              Magpatuloy sa ISTASYON 5
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
             </button>
           </div>
@@ -354,9 +350,9 @@
               <p class="section-kicker">Buod ng Paglalakbay</p>
               <h2 id="synthesisTitle">Sintesis ng Paglalakbay</h2>
             </div>
-            <p>Paano nagkakaugnay ang awit, gawain, karanasan, at isyung panlipunan? Pindutin ang bawat yugto.</p>
+            <p id="synthesisInstructions" aria-live="polite">Pindutin muna ang AWIT. Buksan ang bawat dropdown bago mag-submit.</p>
           </div>
-          <div class="synthesis" id="synthesisDiagram"></div>
+          <div class="synthesis" id="synthesisDiagram" aria-describedby="synthesisInstructions"></div>
         </section>
 
         <section class="report-section" aria-labelledby="reportTitle">
@@ -381,11 +377,11 @@
               <div class="summary-fields">
                 <label class="field">
                   <span>Pangalan</span>
-                  <input id="studentName" type="text" maxlength="80" autocomplete="name" placeholder="Isulat ang iyong pangalan">
+                  <input id="studentName" type="text" required maxlength="80" autocomplete="name" placeholder="Isulat ang iyong pangalan">
                 </label>
                 <label class="field">
                   <span>Baitang at Seksyon</span>
-                  <input id="studentSection" type="text" maxlength="60" placeholder="Hal. 7 - Rizal">
+                  <input id="studentSection" type="text" required maxlength="60" placeholder="Hal. 7 - Rizal">
                 </label>
                 <div class="summary-date">
                   <span>Petsa</span>
@@ -416,7 +412,7 @@
               <div class="summary-insight">
                 <label class="field-label" for="finalInsight" id="finalInsightLabel">Ang pinakamahalagang natutuhan ko</label>
                 <p class="reflection-prompt" id="finalInsightPrompt"></p>
-                <textarea id="finalInsight" rows="5" maxlength="1200" placeholder="Isulat ang iyong sintesis..."></textarea>
+                <textarea id="finalInsight" required rows="5" maxlength="1200" placeholder="Isulat ang iyong sintesis..."></textarea>
               </div>
 
               <div class="summary-synthesis">
@@ -433,13 +429,10 @@
               </div>
 
               <div class="summary-actions">
+                <p class="nav-hint" id="submissionHint" aria-live="polite">Buksan ang lahat ng dropdown at isulat ang pinakamahalagang natutuhan mo bago mag-submit.</p>
                 <button class="btn btn-primary" type="button" id="submitAnswersBtn">
                   <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
                   Submit
-                </button>
-                <button class="btn btn-ghost" type="button" id="restartBtn2">
-                  <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
-                  Bagong mag-aaral
                 </button>
               </div>
             </div>
@@ -452,7 +445,7 @@
               <div>
                 <p class="summary-kicker">DALUM-AWIT · Filipino 7</p>
                 <h2 id="thankYouTitle" tabindex="-1">Maraming salamat!</h2>
-                <p>Nai-submit at naitala na ang iyong mga sagot.</p>
+                <p id="thankYouStatus" role="status">Nai-submit at naitala na ang iyong mga sagot.</p>
               </div>
             </header>
             <div class="summary-body thank-you-body">
@@ -460,7 +453,7 @@
                 <svg class="icon"><use href="#i-check"></use></svg>
               </span>
               <p class="thank-you-lede">Natanggap na ang iyong ulat, <strong id="thankYouStudentName">mag-aaral</strong>.</p>
-              <p class="thank-you-copy">Nai-save na ang lahat ng sagot mula sa Station 1 hanggang Station 5 sa online na database. Makikita na ito ng iyong guro sa admin dashboard.</p>
+              <p class="thank-you-copy" id="thankYouCopy">Nai-save na ang lahat ng sagot mula sa ISTASYON 1 hanggang ISTASYON 5 sa online na database. Makikita na ito ng iyong guro sa admin dashboard.</p>
               <dl class="thank-you-meta">
                 <div>
                   <dt>Petsa</dt>
@@ -472,15 +465,9 @@
                 </div>
                 <div>
                   <dt>Katayuan</dt>
-                  <dd><span class="answer-badge is-yes">Nai-submit</span></dd>
+                  <dd><span class="answer-badge is-yes" id="thankYouBadge">Nai-submit</span></dd>
                 </div>
               </dl>
-              <div class="thank-you-actions">
-                <button class="btn btn-ghost" type="button" id="thankYouResetBtn">
-                  <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
-                  Bagong mag-aaral
-                </button>
-              </div>
             </div>
           </article>
         </section>
@@ -512,32 +499,18 @@
       <ol class="help-list">
         <li><strong>Basahin ang kuwento sa bawat istasyon.</strong> Pindutin ang Susunod; lalabas ang mga tanong pagkatapos ng huling tagpo.</li>
         <li><strong>Sunod-sunod ang mga istasyon.</strong> Tapusin ang bawat gawain upang mabuksan ang susunod.</li>
-        <li><strong>Buksan ang bawat card sa Station 2.</strong> Pindutin ang mga linyang mula sa awit upang makita ang pagsusuri.</li>
-        <li><strong>Pumili at magpaliwanag sa Station 4.</strong> Kailangan ang isyung pinili, sagot na OO o HINDI, at paliwanag na may 40 karakter o higit pa.</li>
-        <li><strong>I-submit ang ulat sa Station 5.</strong> Pindutin ang Submit upang maipadala ang iyong mga sagot sa online na database para sa iyong guro.</li>
+        <li><strong>Buksan ang bawat card sa ISTASYON 2.</strong> Pindutin ang mga linyang mula sa awit upang makita ang pagsusuri.</li>
+        <li><strong>Pumili at magpaliwanag sa ISTASYON 4.</strong> Kailangan ang isyung pinili, sagot na OO o HINDI, at paliwanag na may 40 karakter o higit pa.</li>
+        <li><strong>I-submit ang ulat sa ISTASYON 5.</strong> Pindutin ang Submit upang maipadala ang iyong mga sagot sa online na database para sa iyong guro.</li>
       </ol>
       <div class="dialog-note">
-        <strong>Paalala sa guro:</strong> Kusang nai-save ang progreso sa browser na ito. Gamitin ang reset button sa itaas upang magsimula ng bagong mag-aaral.
+        <strong>Paalala sa guro:</strong> Kusang nai-save ang progreso sa browser na ito.
       </div>
       <p class="dialog-shortcut">Maaari ding gamitin ang <kbd>←</kbd> at <kbd>→</kbd> habang nag-uusap ang mga tauhan.</p>
       <button class="btn btn-primary" type="button" data-close-dialog>Simulan na</button>
     </div>
   </dialog>
 
-  <dialog class="app-dialog" id="resetDialog" aria-labelledby="resetTitle">
-    <div class="dialog-inner">
-      <button class="dialog-close" type="button" data-close-dialog aria-label="Isara">
-        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-      </button>
-      <p class="dialog-kicker">Bagong Simula</p>
-      <h2 id="resetTitle">Simulan muli ang paglalakbay?</h2>
-      <p class="dialog-copy">Buburahin ang lahat ng naitalang sagot at progreso sa browser na ito. Hindi na ito maibabalik.</p>
-      <div class="dialog-actions">
-        <button class="btn btn-ghost" type="button" data-close-dialog>Kanselahin</button>
-        <button class="btn btn-danger" type="button" id="confirmReset">Oo, simulan muli</button>
-      </div>
-    </div>
-  </dialog>
 
   <script src="data/storyData.js"></script>
   <script src="assets/js/state.js"></script>
